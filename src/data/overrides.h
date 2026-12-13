@@ -491,24 +491,27 @@ static const struct SpeciesCustomIVs sSpeciesCustomIVs[] =
 
     {
         .species = SPECIES_WEEDLE,
-        .ivSetCount = 1,
+        .ivSetCount = 2,
         .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
             {31, 31, 30, 31, 30, 31}, // Ghost
         }
     },
 
     {
         .species = SPECIES_KAKUNA,
-        .ivSetCount = 1,
+        .ivSetCount = 2,
         .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
             {31, 31, 30, 31, 30, 31}, // Ghost
         }
     },
 
     {
         .species = SPECIES_BEEDRILL,
-        .ivSetCount = 1,
+        .ivSetCount = 2,
         .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
             {31, 31, 30, 31, 30, 31}, // Ghost
         }
     },
@@ -628,6 +631,49 @@ static const struct SpeciesCustomIVs sSpeciesCustomIVs[] =
         .ivSets = {
             {31, 31, 31, 31, 30, 30}, // Bug
             {31, 30, 30, 31, 30, 31}, // Bug
+        }
+    },
+
+    {
+        .species = SPECIES_NIDORAN_F,
+        .ivSetCount = 1,
+        .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
+        }
+    },
+    {
+        .species = SPECIES_NIDORINA,
+        .ivSetCount = 1,
+        .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
+        }
+    },
+    {
+        .species = SPECIES_NIDOQUEEN,
+        .ivSetCount = 1,
+        .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
+        }
+    },
+    {
+        .species = SPECIES_NIDORAN_M,
+        .ivSetCount = 1,
+        .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
+        }
+    },
+    {
+        .species = SPECIES_NIDORINO,
+        .ivSetCount = 1,
+        .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
+        }
+    },
+    {
+        .species = SPECIES_NIDOKING,
+        .ivSetCount = 1,
+        .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
         }
     },
 
@@ -2086,8 +2132,10 @@ static const struct SpeciesCustomIVs sSpeciesCustomIVs[] =
 
     {
         .species = SPECIES_WURMPLE,
-        .ivSetCount = 3,
+        .ivSetCount = 5,
         .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
+            {30, 30, 30, 30, 30, 31}, // Flying
             {31, 30, 30, 31, 31, 31}, // Ice
             {31, 30, 31, 30, 31, 30}, // Fire
             {31, 31, 31, 30, 30, 31}, // Ground
@@ -2096,16 +2144,18 @@ static const struct SpeciesCustomIVs sSpeciesCustomIVs[] =
 
     {
         .species = SPECIES_SILCOON,
-        .ivSetCount = 1,
+        .ivSetCount = 2,
         .ivSets = {
+            {30, 30, 30, 30, 30, 31}, // Flying
             {31, 30, 30, 31, 31, 31}, // Ice
         }
     },
 
     {
         .species = SPECIES_BEAUTIFLY,
-        .ivSetCount = 1,
+        .ivSetCount = 2,
         .ivSets = {
+            {30, 30, 30, 30, 30, 31}, // Flying
             {31, 30, 30, 31, 31, 31}, // Ice
         }
     },
@@ -2114,6 +2164,7 @@ static const struct SpeciesCustomIVs sSpeciesCustomIVs[] =
         .species = SPECIES_CASCOON,
         .ivSetCount = 2,
         .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
             {31, 30, 31, 30, 31, 30}, // Fire
             {31, 31, 31, 30, 30, 31}, // Ground
         }
@@ -2121,8 +2172,9 @@ static const struct SpeciesCustomIVs sSpeciesCustomIVs[] =
 
     {
         .species = SPECIES_DUSTOX,
-        .ivSetCount = 2,
+        .ivSetCount = 3,
         .ivSets = {
+            {31, 31, 30, 30, 30, 31}, // Poison
             {31, 30, 31, 30, 31, 30}, // Fire
             {31, 31, 31, 30, 30, 31}, // Ground
         }

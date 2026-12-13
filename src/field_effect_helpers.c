@@ -23,6 +23,17 @@
 // Build a unique tag for reflection's palette based on based tag, or paletteNum
 #define REFLECTION_PAL_TAG(tag, num) ((tag) == TAG_NONE ? (num) + PAL_RAW_REFLECTION_OFFSET : (tag) + PAL_TAG_REFLECTION_OFFSET)
 
+// Reflections are blended sprites, and their palettes are made to show with the sprites' blend
+// coefficient (EVA) at 8, over a background at 12. The lights of signs at night (UpdateLightSprite)
+// and falling ash raise EVA for every blended sprite on screen, which showed the reflections near
+// them half again as bright. A reflection's palette is darkened by as much as EVA is above 8, and
+// made again when EVA changes, so that it shows the same.
+#define REFLECTION_BLEND_EVA 8
+#define REFLECTION_BLEND_EVB 12
+
+// The EVA that the reflection palette in each sprite palette slot was made for
+static EWRAM_DATA u8 sReflectionPaletteEVAs[16] = {0};
+
 static void UpdateObjectReflectionSprite(struct Sprite *);
 static void LoadObjectReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite);
 static void LoadObjectHighBridgeReflectionPalette(struct ObjectEvent *, struct Sprite *sprite);
@@ -178,6 +189,70 @@ static void ApplyIceFilter(u8 paletteNum, u16 *dest) {
     }
 }
 
+// The EVA to make reflection palettes for: the one in use where it's above the usual one. (Not under
+// the weathers that also show less of the background, like fog: those change the look of everything.)
+static u32 GetReflectionBlendEVA(void)
+{
+    u32 blendAlpha = Weather_GetBlendAlpha();
+    u32 eva = BLDALPHA_TGT1(blendAlpha);
+
+    if (BLDALPHA_TGT2(blendAlpha) != REFLECTION_BLEND_EVB || eva < REFLECTION_BLEND_EVA)
+        return REFLECTION_BLEND_EVA;
+    return eva;
+}
+
+// A color with its channels multiplied by scale / 256
+static u16 ScaleColor(u32 color, u32 scale)
+{
+    u32 r = min(((color & 31) * scale + 0x80) >> 8, 31);
+    u32 g = min((((color >> 5) & 31) * scale + 0x80) >> 8, 31);
+    u32 b = min((((color >> 10) & 31) * scale + 0x80) >> 8, 31);
+
+    return RGB2(r, g, b);
+}
+
+// Makes the palette of the reflections of the sprites that have the given palette
+static void MakeReflectionPalette(u8 paletteNum, bool32 isStillReflection, u32 eva, u16 *dest)
+{
+    if (!isStillReflection)
+        ApplyPondFilter(paletteNum, dest);
+    else
+        ApplyIceFilter(paletteNum, dest);
+
+    if (eva != REFLECTION_BLEND_EVA)
+    {
+        u32 i;
+        u32 scale = (REFLECTION_BLEND_EVA << 8) / eva;
+
+        for (i = 1; i < 16; i++)
+            dest[i] = ScaleColor(dest[i], scale);
+    }
+}
+
+// Gives a reflection palette that's loaded, made for oldEva, the colors made for eva
+static void ReloadReflectionPalette(u8 paletteNum, const u16 *data, u32 oldEva, u32 eva)
+{
+    if (gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_IN
+     || gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_SCREEN_FADING_OUT)
+    {
+        // A fade makes the colors on screen from the loaded ones (with the time of day's tint and the
+        // weather's colors) on each of its steps. Loading these onto the screen would show them
+        // without any of that until the next one: the colors on screen get the same change instead.
+        u32 i;
+        u32 scale = (oldEva << 8) / eva;
+        u16 *faded = &gPlttBufferFaded[OBJ_PLTT_ID(paletteNum)];
+
+        CpuCopy16(data, &gPlttBufferUnfaded[OBJ_PLTT_ID(paletteNum)], PLTT_SIZE_4BPP);
+        for (i = 1; i < 16; i++)
+            faded[i] = ScaleColor(faded[i], scale);
+    }
+    else
+    {
+        LoadPalette(data, OBJ_PLTT_ID(paletteNum), PLTT_SIZE_4BPP);
+        UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+    }
+}
+
 static void LoadObjectRegularReflectionPalette(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
     const struct Sprite *mainSprite = &gSprites[objectEvent->spriteId];
@@ -227,6 +302,7 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
         u16 baseTag = GetSpritePaletteTagByPaletteNum(mainSprite->oam.paletteNum);
         u16 paletteTag = REFLECTION_PAL_TAG(baseTag, mainSprite->oam.paletteNum);
         u8 paletteNum = IndexOfSpritePaletteTag(paletteTag);
+        u32 eva = GetReflectionBlendEVA();
         if (paletteNum >= 16) { // Build filtered palette
             u16 filteredData[16];
             struct SpritePalette filteredPal = {.tag = paletteTag, .data = filteredData};
@@ -234,13 +310,16 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
             reflectionSprite->inUse = FALSE;
             FieldEffectFreePaletteIfUnused(reflectionSprite->oam.paletteNum);
             reflectionSprite->inUse = TRUE;
-            if (reflectionSprite->sIsStillReflection == FALSE) {
-                ApplyPondFilter(mainSprite->oam.paletteNum, filteredData);
-            } else {
-                ApplyIceFilter(mainSprite->oam.paletteNum, filteredData);
-            }
+            MakeReflectionPalette(mainSprite->oam.paletteNum, reflectionSprite->sIsStillReflection, eva, filteredData);
             paletteNum = LoadSpritePalette(&filteredPal);
             UpdateSpritePaletteWithWeather(paletteNum, TRUE);
+            if (paletteNum < 16)
+                sReflectionPaletteEVAs[paletteNum] = eva;
+        } else if (sReflectionPaletteEVAs[paletteNum] != eva) { // Made for another blend coefficient
+            u16 filteredData[16];
+            MakeReflectionPalette(mainSprite->oam.paletteNum, reflectionSprite->sIsStillReflection, eva, filteredData);
+            ReloadReflectionPalette(paletteNum, filteredData, sReflectionPaletteEVAs[paletteNum], eva);
+            sReflectionPaletteEVAs[paletteNum] = eva;
         }
         reflectionSprite->oam.paletteNum = paletteNum;
     }

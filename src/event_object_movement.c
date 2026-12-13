@@ -2664,22 +2664,33 @@ static bool32 IsLightInView(s16 x, s16 y)
     return x >= left && x <= right && y >= top && y <= bottom;
 }
 
+// The blend coefficients the lights show with, in place of the weather's (Weather_SetLightBlendCoeffs).
+// As long as the second one stays 12, shadows will not change.
+#define LIGHT_BLEND_EVB 12
+
 // Sprite callback for light sprites
 void UpdateLightSprite(struct Sprite *sprite) {
     u16 sheetTileStart;
     u32 paletteNum;
     if (!IsLightInView(sprite->data[6], sprite->data[7])) {
+        u32 i;
         sheetTileStart = sprite->sheetTileStart;
         paletteNum = sprite->oam.paletteNum;
         DestroySprite(sprite);
         FieldEffectFreeTilesIfUnused(sheetTileStart);
         FieldEffectFreePaletteIfUnused(paletteNum);
-        Weather_SetBlendCoeffs(7, 12); // TODO: Restore original blend coeffs at dawn
+        // The weather has its own coefficients back once the last light is gone
+        for (i = 0; i < MAX_SPRITES; i++) {
+            if (gSprites[i].inUse && gSprites[i].callback == UpdateLightSprite)
+                return;
+        }
+        Weather_ClearLightBlendCoeffs();
         return;
     }
 
     if (gTimeOfDay != TIME_OF_DAY_NIGHT) {
         sprite->invisible = TRUE;
+        Weather_ClearLightBlendCoeffs();
         return;
     }
 
@@ -2688,22 +2699,22 @@ void UpdateLightSprite(struct Sprite *sprite) {
     switch (sprite->data[5]) { // lightType
     case 0:
         if (gPaletteFade.active) { // if palette fade is active, don't flicker since the timer won't be updated
-            Weather_SetBlendCoeffs(7, 12);
+            Weather_SetLightBlendCoeffs(7, LIGHT_BLEND_EVB);
             sprite->invisible = FALSE;
         } else if (gPlayerAvatar.tileTransitionState) {
-            Weather_SetBlendCoeffs(7, 12); // As long as the second coefficient stays 12, shadows will not change
+            Weather_SetLightBlendCoeffs(7, LIGHT_BLEND_EVB);
             sprite->invisible = FALSE;
             if (GetSpritePaletteTagByPaletteNum(sprite->oam.paletteNum) == OBJ_EVENT_PAL_TAG_LIGHT_2)
                 LoadSpritePaletteInSlot(&sObjectEventSpritePalettes[FindObjectEventPaletteIndexByTag(OBJ_EVENT_PAL_TAG_LIGHT)], sprite->oam.paletteNum);
         } else if ((sprite->invisible = gTimeUpdateCounter & 1)) {
-            Weather_SetBlendCoeffs(12, 12);
+            Weather_SetLightBlendCoeffs(12, LIGHT_BLEND_EVB);
             if (GetSpritePaletteTagByPaletteNum(sprite->oam.paletteNum) == OBJ_EVENT_PAL_TAG_LIGHT)
                 LoadSpritePaletteInSlot(&sObjectEventSpritePalettes[FindObjectEventPaletteIndexByTag(OBJ_EVENT_PAL_TAG_LIGHT_2)], sprite->oam.paletteNum);
         }
         break;
     case 1 ... 4: // Pokemon Center & mart signs and emblems
     case 6 ... 13: // Department Store emblem, Kanto signs and emblems, Game Corner, lighthouses
-        Weather_SetBlendCoeffs(12, 12);
+        Weather_SetLightBlendCoeffs(12, LIGHT_BLEND_EVB);
         sprite->invisible = FALSE;
         break;
     }

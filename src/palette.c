@@ -987,12 +987,13 @@ static void UpdateBlendRegisters(void)
         switch (mode)
         {
         case FADE_FROM_BLACK:
-            // increment each target until reaching weather's values
+            // increment each target until reaching what the weather (or a light) shows with
+            bldAlpha = Weather_GetBlendAlpha();
             SetGpuReg(
                 REG_OFFSET_BLDALPHA,
                 BLDALPHA_BLEND(
-                    min(++tgt1, gWeatherPtr->currBlendEVA),
-                    min(++tgt2, gWeatherPtr->currBlendEVB)
+                    min(++tgt1, BLDALPHA_TGT1(bldAlpha)),
+                    min(++tgt2, BLDALPHA_TGT2(bldAlpha))
                 )
             );
             break;

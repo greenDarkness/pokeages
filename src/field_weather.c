@@ -59,6 +59,12 @@ static u8 None_Finish(void);
 EWRAM_DATA struct Weather gWeather = {0};
 EWRAM_DATA static u8 ALIGNED(2) sFieldEffectPaletteColorMapTypes[32] = {0};
 
+// The blend coefficients that the lights of signs and lanterns show with at night (UpdateLightSprite),
+// as BLDALPHA; 0 while none is lit. Lights are blended sprites, and all of those share one BLDALPHA,
+// so theirs take the place of the weather's while they're lit. The weather's own stay (and go on
+// changing) in gWeatherPtr->currBlendEVA and currBlendEVB, and show again once the lights give theirs up.
+static EWRAM_DATA u16 sLightBlendAlpha = 0;
+
 static const u8 *sPaletteColorMapTypes;
 
 // The drought weather effect uses a precalculated color lookup table. Presumably this
@@ -174,6 +180,7 @@ void StartWeather(void)
         gWeatherPtr->sandstormSwirlSpritesCreated = 0;
         gWeatherPtr->bubblesSpritesCreated = 0;
         gWeatherPtr->lightenedFogSpritePalsCount = 0;
+        sLightBlendAlpha = 0; // (the sprites were reset, and the lights with them)
         Weather_SetBlendCoeffs(16, 0);
         gWeatherPtr->currWeather = 0;
         gWeatherPtr->palProcessingState = WEATHER_PAL_STATE_IDLE;
@@ -1102,19 +1109,46 @@ void DroughtStateRun(void)
     }
 }
 
-void Weather_SetBlendCoeffs(u8 eva, u8 evb)
+// What BLDALPHA is given: the lights' coefficients while any is lit, the weather's otherwise
+u16 Weather_GetBlendAlpha(void)
+{
+    if (sLightBlendAlpha != 0)
+        return sLightBlendAlpha;
+    return BLDALPHA_BLEND(gWeatherPtr->currBlendEVA, gWeatherPtr->currBlendEVB);
+}
+
+static void UpdateBlendAlphaReg(void)
 {
     u16 bldCnt = GetGpuReg(REG_OFFSET_BLDCNT);
-
-    gWeatherPtr->currBlendEVA = eva;
-    gWeatherPtr->currBlendEVB = evb;
-    gWeatherPtr->targetBlendEVA = eva;
-    gWeatherPtr->targetBlendEVB = evb;
 
     // don't update BLDALPHA if a hardware fade is on-screen
     if ((bldCnt & BLDCNT_EFFECT_EFF_MASK) < BLDCNT_EFFECT_LIGHTEN
      || (bldCnt & (BLDCNT_TGT1_ALL | BLDCNT_EFFECT_EFF_MASK)) == BLDCNT_FOG_TOP_LAYER)
-        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(eva, evb));
+        SetGpuReg(REG_OFFSET_BLDALPHA, Weather_GetBlendAlpha());
+}
+
+void Weather_SetBlendCoeffs(u8 eva, u8 evb)
+{
+    gWeatherPtr->currBlendEVA = eva;
+    gWeatherPtr->currBlendEVB = evb;
+    gWeatherPtr->targetBlendEVA = eva;
+    gWeatherPtr->targetBlendEVB = evb;
+    UpdateBlendAlphaReg();
+}
+
+void Weather_SetLightBlendCoeffs(u8 eva, u8 evb)
+{
+    sLightBlendAlpha = BLDALPHA_BLEND(eva, evb);
+    UpdateBlendAlphaReg();
+}
+
+void Weather_ClearLightBlendCoeffs(void)
+{
+    if (sLightBlendAlpha != 0)
+    {
+        sLightBlendAlpha = 0;
+        UpdateBlendAlphaReg();
+    }
 }
 
 void Weather_SetTargetBlendCoeffs(u8 eva, u8 evb, int delay)
@@ -1154,7 +1188,7 @@ bool8 Weather_UpdateBlend(void)
         }
     }
 
-    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(gWeatherPtr->currBlendEVA, gWeatherPtr->currBlendEVB));
+    SetGpuReg(REG_OFFSET_BLDALPHA, Weather_GetBlendAlpha());
 
     if (gWeatherPtr->currBlendEVA == gWeatherPtr->targetBlendEVA
      && gWeatherPtr->currBlendEVB == gWeatherPtr->targetBlendEVB)

@@ -9,6 +9,7 @@
 #include "rtc.h"
 #include "scanline_effect.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "play_time.h"
 #include "random.h"
 #include "dma3.h"
@@ -196,10 +197,7 @@ void SetMainCallback2(MainCallback callback)
     gMain.callback2 = callback;
     gMain.state = 0;
     if (callback == CB2_Overworld)
-    {
-        SetPlayerIP(GetPlayerIPMax());
-        SetPlayerAP(GetPlayerAPMax());
-    }
+        RefillPlayerPoints();
 }
 
 void StartTimer1(void)

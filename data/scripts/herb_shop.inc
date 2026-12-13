@@ -93,7 +93,7 @@
 \shop\()_EventScript_Reward:
 	setvar VAR_0x8004, GAME_STAT_PLAYER_IP_MAX
 	specialvar VAR_RESULT, GetGameStatValue
-	goto_if_ge VAR_RESULT, 100, \shop\()_EventScript_RewardHerb
+	goto_if_ge VAR_RESULT, PLAYER_IP_MAX, \shop\()_EventScript_RewardHerb
 	call Common_EventScript_GainIP
 	return
 

@@ -24,6 +24,7 @@
 #include "link.h"
 #include "main.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "overrides.h"
 #include "m4a.h"
 #include "party_menu.h"

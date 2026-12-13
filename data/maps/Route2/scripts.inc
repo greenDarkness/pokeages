@@ -95,7 +95,7 @@ Route2_EventScript_CatcherBoy_WannaHelp::
 	closemessage
 	setvar VAR_0x8004, GAME_STAT_PLAYER_IP_MAX
 	specialvar VAR_RESULT, GetGameStatValue
-	goto_if_lt VAR_RESULT, 100, Route2_EventScript_CatcherBoy_GainIP
+	goto_if_lt VAR_RESULT, PLAYER_IP_MAX, Route2_EventScript_CatcherBoy_GainIP
 	special GiveGroundMomItem
     msgbox Route2_Text_ReceiveItem, MSGBOX_DEFAULT
     waitfanfare

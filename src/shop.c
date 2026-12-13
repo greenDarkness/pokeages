@@ -22,6 +22,7 @@
 #include "menu_helpers.h"
 #include "money.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "palette.h"
 #include "party_menu.h"
 #include "scanline_effect.h"

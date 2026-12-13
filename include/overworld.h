@@ -82,31 +82,6 @@ void ResetGameStats(void);
 void IncrementGameStat(u8 index);
 u32 GetGameStat(u8 index);
 void SetGameStat(u8 index, u32 value);
-
-void SetPlayerIP(u32 ip);
-u32 GetPlayerIP(void);
-void SetPlayerIPMax(u32 maxIp);
-u32 GetPlayerIPMax(void);
-
-void SetPlayerAP(u32 ap);
-u32 GetPlayerAP(void);
-u32 GetPlayerAPMax(void);
-
-#define NUM_GYM_LEADERS 24 // the 8 of Hoenn, of Kanto and of Johto
-#define PLAYER_AP_MAX (1 + NUM_GYM_LEADERS) // the max AP with every GYM leader beaten (GetPlayerAPMax)
-#define PLAYER_TP_MAX 100
-#define PLAYER_KP_MAX 100
-#define TRAINERS_PER_TP 3 // how many trainers the player beats for 1 TP
-
-void SetPlayerTP(u32 tp);
-u32 GetPlayerTP(void);
-void AddPlayerTP(u32 tp);
-void CountBeatenTrainersForTP(u32 trainers);
-u32 GetPlayerTPShopDiscount(void);
-u32 GetPlayerKP(void);
-void AddPlayerKP(u32 kp);
-void GiveGymLeaderPoints(void);
-
 void ApplyNewEncryptionKeyToGameStats(u32 newKey);
 void LoadObjEventTemplatesFromHeader(void);
 void LoadSaveblockObjEventScripts(void);

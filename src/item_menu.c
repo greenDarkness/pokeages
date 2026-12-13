@@ -31,6 +31,7 @@
 #include "menu.h"
 #include "money.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "palette.h"
 #include "party_menu.h"
 #include "player_pc.h"
@@ -2986,7 +2987,7 @@ static void ItemMenu_UseInBattle(u8 taskId)
 {
     u16 ipCost = GetItemIPCost(gSpecialVar_ItemId);
 
-    if (ipCost > 0 && GetPlayerAP() == 0)
+    if (ipCost > 0 && GetPlayerAP() < ITEM_AP_COST)
     {
         RemoveContextWindow();
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)

@@ -36,7 +36,7 @@ CatcherBoy_EventScript_WannaHelp::
 	closemessage
 	setvar VAR_0x8004, GAME_STAT_PLAYER_IP_MAX
 	specialvar VAR_RESULT, GetGameStatValue
-	goto_if_lt VAR_RESULT, 100, CatcherBoy_EventScript_GainIP
+	goto_if_lt VAR_RESULT, PLAYER_IP_MAX, CatcherBoy_EventScript_GainIP
 	special GiveGroundMomItem
 	msgbox CatcherBoy_Text_ReceiveItem, MSGBOX_DEFAULT
 	waitfanfare

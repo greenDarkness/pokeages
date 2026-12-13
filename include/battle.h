@@ -707,11 +707,8 @@ extern u8 gBattlerFainted;
 extern u8 gEffectBattler;
 extern u8 gPotentialItemEffectBattler;
 
-// An item can still be used in battle when it costs more IP than the player has left, but each part
-// of it may fail: the more IP they are short by the likelier, up to half the time when short by this
-#define ITEM_OVERDRAFT_LIMIT 16
-
-// What went wrong when a battler's last item cost more IP than the player had left.
+// What went wrong when a battler's last item cost more IP than the player had left
+// (see ITEM_OVERDRAFT_LIMIT, constants/player_stats.h).
 // Set by PokemonUseItemEffects for gBattlerInMenuId; 0 if the item worked as usual.
 #define ITEM_OVERDRAFT_HP_FAILED      (1 << 0) // It didn't restore HP
 #define ITEM_OVERDRAFT_EFFECT_FAILED  (1 << 1) // Its other effects (status, stats, PP) didn't happen

@@ -27,6 +27,7 @@
 #include "secret_base.h"
 #include "string_util.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "field_weather.h"
 #include "item.h"
 #include "battle_tower.h"
@@ -125,9 +126,6 @@ EWRAM_DATA static u8 sNoOfPossibleTrainerRetScripts = 0;
 // The trainer of the battle saw the player before it began: by walking up to them, or by
 // exclaiming and then being talked to (see CheckTrainer). Their turn zero items (.items0) are used.
 EWRAM_DATA bool8 gTrainerSpottedPlayer = FALSE;
-
-// The chance in percent that a trainer the player has too many TP for asks for a rematch on a new day
-#define TP_REMATCH_CHANCE 10
 
 // The first transition is used if the enemy Pokémon are lower level than our Pokémon.
 // Otherwise, the second transition is used.

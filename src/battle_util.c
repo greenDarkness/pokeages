@@ -26,6 +26,7 @@
 #include "link.h"
 #include "field_weather.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "constants/abilities.h"
 #include "constants/battle_anim.h"
 #include "constants/battle_move_effects.h"
@@ -427,8 +428,7 @@ void HandleAction_UseItem(void)
             u32 ap = GetPlayerAP();
             u32 ip = GetPlayerIP();
 
-            if (ap > 0)
-                SetPlayerAP(ap - 1);
+            SetPlayerAP(ap > ITEM_AP_COST ? ap - ITEM_AP_COST : 0);
 
             if (ip >= ipCost)
                 SetPlayerIP(ip - ipCost);

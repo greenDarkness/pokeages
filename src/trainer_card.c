@@ -10,6 +10,7 @@
 #include "sound.h"
 #include "frontier_pass.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "menu.h"
 #include "text.h"
 #include "event_data.h"
@@ -732,7 +733,7 @@ static void SetPlayerCardData(struct TrainerCard *trainerCard, u8 cardType)
     trainerCard->actionPoints = GetPlayerAP();
     trainerCard->itemPoints = GetPlayerIP();
     trainerCard->trainerPoints = GetPlayerTP();
-    trainerCard->knowledgePoints = min(GetPlayerKP(), TRAINER_CARD_POINTS_MAX);
+    trainerCard->knowledgePoints = GetPlayerKP();
 
     for (i = 0; i < TRAINER_CARD_PROFILE_LENGTH; i++)
         trainerCard->easyChatProfile[i] = gSaveBlock1Ptr->easyChatProfile[i];
@@ -991,17 +992,17 @@ static bool8 PrintAllOnCardBack(void)
     case 4:
         PrintBerryCrushStringOnCard();
         PrintPokeblockStringOnCard();
-        PrintPointsOnCard(3, sText_ItemPoints, sData->trainerCard.itemPoints, TRAINER_CARD_POINTS_MAX);
+        PrintPointsOnCard(3, sText_ItemPoints, sData->trainerCard.itemPoints, PLAYER_IP_MAX);
         break;
     case 5:
         PrintUnionStringOnCard();
         PrintContestStringOnCard();
-        PrintPointsOnCard(4, sText_TrainerPoints, sData->trainerCard.trainerPoints, TRAINER_CARD_POINTS_MAX);
+        PrintPointsOnCard(4, sText_TrainerPoints, sData->trainerCard.trainerPoints, PLAYER_TP_MAX);
         break;
     case 6:
         PrintPokemonIconsOnCard();
         PrintBattleFacilityStringOnCard();
-        PrintPointsOnCard(5, sText_KnowledgePoints, sData->trainerCard.knowledgePoints, TRAINER_CARD_POINTS_MAX);
+        PrintPointsOnCard(5, sText_KnowledgePoints, sData->trainerCard.knowledgePoints, PLAYER_KP_MAX);
         break;
     case 7:
         PrintStickersOnCard();

@@ -33,6 +33,7 @@
 #include "match_call.h"
 #include "menu.h"
 #include "overworld.h"
+#include "player_stats.h"
 #include "overrides.h"
 #include "party_menu.h"
 #include "pokeblock.h"

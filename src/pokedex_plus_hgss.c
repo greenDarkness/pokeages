@@ -5933,10 +5933,10 @@ static void PrintStatsScreen_Moves_Bottom(u8 taskId)
             ShowSplitIcon(GetBattleMoveSplit(move));
         #endif
         //Accuracy
-        if (gBattleMoves[move].accuracy == 0)
+        if (GetMoveDisplayAccuracy(move) == 0)
             StringCopy(gStringVar1, gText_ThreeDashes);
         else
-            ConvertIntToDecimalStringN(gStringVar1, gBattleMoves[move].accuracy, STR_CONV_MODE_RIGHT_ALIGN, 3);
+            ConvertIntToDecimalStringN(gStringVar1, GetMoveDisplayAccuracy(move), STR_CONV_MODE_RIGHT_ALIGN, 3);
         PrintStatsScreenTextSmall(WIN_STATS_MOVES_BOTTOM, gStringVar1,  moves_x + 114, moves_y);
     }
     else //Appeal + Jam

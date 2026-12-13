@@ -7069,6 +7069,47 @@ bool8 TryIncrementMonLevel(struct Pokemon *mon)
     }
 }
 
+// Accuracy to show in menus; 0 means "---". These effects never roll the move's
+// own accuracy in battle, even though their data lists one.
+u8 GetMoveDisplayAccuracy(u16 move)
+{
+    switch (gBattleMoves[move].effect)
+    {
+    case EFFECT_VITAL_THROW:
+    case EFFECT_MEAN_LOOK:
+    case EFFECT_SOFTBOILED:
+    case EFFECT_RESTORE_HP:
+    case EFFECT_SPECIAL_ATTACK_UP_2:
+    case EFFECT_MIMIC:
+    case EFFECT_NIGHTMARE:
+    case EFFECT_CONVERSION_2:
+    case EFFECT_PAIN_SPLIT:
+    case EFFECT_MEMENTO:
+    case EFFECT_FOLLOW_ME:
+    case EFFECT_NATURE_POWER:
+    case EFFECT_CHARGE:
+    case EFFECT_HELPING_HAND:
+    case EFFECT_ROLE_PLAY:
+    case EFFECT_WISH:
+    case EFFECT_ASSIST:
+    case EFFECT_INGRAIN:
+    case EFFECT_MAGIC_COAT:
+    case EFFECT_RECYCLE:
+    case EFFECT_YAWN:
+    case EFFECT_SKILL_SWAP:
+    case EFFECT_IMPRISON:
+    case EFFECT_REFRESH:
+    case EFFECT_GRUDGE:
+    case EFFECT_SNATCH:
+    case EFFECT_CAMOUFLAGE:
+    case EFFECT_MUD_SPORT:
+    case EFFECT_WATER_SPORT:
+        return 0;
+    default:
+        return gBattleMoves[move].accuracy;
+    }
+}
+
 u32 CanMonLearnTMHM(struct Pokemon *mon, u8 tm)
 {
     u16 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG, 0);

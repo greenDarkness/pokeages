@@ -4460,6 +4460,7 @@ const struct Trainer gTrainers[] = {
         .trainerPic = TRAINER_PIC_FISHERMAN,
         .trainerName = _("ELLIOT"),
         .items = {},
+        .items0 = {ITEM_GUARD_SPEC, ITEM_NONE, ITEM_NONE, ITEM_NONE},
         .doubleBattle = FALSE,
         .tpLimit = 24,
         .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
